@@ -1,0 +1,131 @@
+// script.js
+// Progressive enhanced JS: envelope interactions, typing, confetti, audio synth, localStorage, dark mode
+
+const envelope = document.getElementById('envelope');
+const flap = document.getElementById('flap');
+const letter = document.getElementById('letter');
+const letterText = document.getElementById('letterText');
+const toggle = document.getElementById('toggle');
+const messageInput = document.getElementById('messageInput');
+const saveMsg = document.getElementById('saveMsg');
+const preview = document.getElementById('preview');
+const resetBtn = document.getElementById('resetBtn');
+const sendBtn = document.getElementById('sendBtn');
+const confettiCanvas = document.getElementById('confetti');
+const soundSelect = document.getElementById('soundSelect');
+const darkToggle = document.getElementById('darkToggle');
+
+// Default message and localStorage key
+const LS_KEY = 'cute-envelope-message-v1';
+const DEFAULT = `Hey you!
+
+Just a little note to brighten your day 💌
+
+Stay cute, keep smiling, and don't forget to treat yourself.
+
+— A friend`;
+
+// Load saved message
+if(localStorage.getItem(LS_KEY)) messageInput.value = localStorage.getItem(LS_KEY);
+
+// Typing
+let typingInterval = null;
+function startTyping(text){
+  letterText.textContent = '';
+  let i = 0; const speed = 28; // ms per char
+  typingInterval = setInterval(()=>{
+    if(i>=text.length){ clearInterval(typingInterval); typingInterval = null; return; }
+    letterText.textContent += text[i]; i++;
+  }, speed);
+}
+function stopTyping(){ if(typingInterval){ clearInterval(typingInterval); typingInterval=null; } }
+
+// Envelope open/close
+function openEnvelope(){
+  if(envelope.classList.contains('open')) return;
+  envelope.classList.add('open');
+  envelope.setAttribute('aria-pressed','true');
+  letter.setAttribute('aria-hidden','false');
+  letter.classList.add('opened');
+  startTyping(messageInput.value || DEFAULT);
+  playOpenSound();
+  runEffects();
+}
+function closeEnvelope(){
+  envelope.classList.remove('open');
+  envelope.setAttribute('aria-pressed','false');
+  letter.setAttribute('aria-hidden','true');
+  letter.classList.remove('opened');
+  stopTyping();
+}
+
+envelope.addEventListener('click', (e)=>{ if(e.target.tagName.toLowerCase()==='button') return; if(envelope.classList.contains('open')) closeEnvelope(); else openEnvelope(); });
+envelope.addEventListener('keydown', (e)=>{ if(e.key==='Enter' || e.key===' ') { e.preventDefault(); envelope.click(); } });
+
+// Save/Preview/Reset
+saveMsg.addEventListener('click', ()=>{ localStorage.setItem(LS_KEY, messageInput.value); saveMsg.textContent='Saved ✓'; setTimeout(()=>saveMsg.textContent='Save',1200); });
+preview.addEventListener('click', ()=>{ if(!envelope.classList.contains('open')) openEnvelope(); else { stopTyping(); startTyping(messageInput.value || DEFAULT); } });
+resetBtn.addEventListener('click', ()=>{ localStorage.removeItem(LS_KEY); messageInput.value = DEFAULT; closeEnvelope(); letterText.textContent=''; });
+
+// Send animation
+sendBtn.addEventListener('click', ()=>{
+  // close then fly
+  closeEnvelope();
+  // duplicate element for flying effect
+  const clone = envelope.cloneNode(true);
+  const rect = envelope.getBoundingClientRect();
+  clone.style.position='fixed';
+  clone.style.left=rect.left+'px';
+  clone.style.top=rect.top+'px';
+  clone.style.margin='0';
+  clone.style.zIndex=9999;
+  document.body.appendChild(clone);
+  clone.style.transition='transform 1200ms ease-in, opacity 1200ms ease-in';
+  clone.style.animation='flyAway 1200ms forwards ease-in';
+  playSendSound();
+  setTimeout(()=>{ clone.remove(); confettiBurst(); }, 1200);
+});
+
+// Confetti implementation (optimized)
+const ctx = confettiCanvas.getContext('2d');
+let confettiPieces = [];
+let confettiRunning = false;
+function rand(min,max){return Math.random()*(max-min)+min}
+function resizeCanvas(){ confettiCanvas.width = confettiCanvas.clientWidth || confettiCanvas.offsetWidth || 800; confettiCanvas.height = confettiCanvas.clientHeight || confettiCanvas.offsetHeight || 600 }
+window.addEventListener('resize', resizeCanvas); resizeCanvas();
+
+function confettiBurst(){ createConfetti(64); if(!confettiRunning) runConfetti(); }
+function createConfetti(count=40){ confettiPieces=[]; for(let i=0;i<count;i++){ confettiPieces.push({ x: confettiCanvas.width/2 + rand(-80,80), y: confettiCanvas.height/2 + rand(-20,20), vx: rand(-6,6), vy: rand(-10,-4), size: Math.floor(rand(6,14)), rot: rand(0,360), color: ['#ffd166','#ff7aa2','#7ee7c0','#8ec8ff'][Math.floor(rand(0,4))], life: Math.floor(rand(60,140)) }); } }
+function runConfetti(){ confettiRunning=true; function step(){ ctx.clearRect(0,0,confettiCanvas.width,confettiCanvas.height); for(let i=confettiPieces.length-1;i>=0;i--){ const p=confettiPieces[i]; p.x+=p.vx; p.y+=p.vy; p.vy+=0.18; p.rot+=6; p.life--; ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.rot*Math.PI/180); ctx.fillStyle=p.color; ctx.fillRect(-p.size/2,-p.size/2,p.size,p.size*0.6); ctx.restore(); if(p.life<=0||p.y>confettiCanvas.height+40) confettiPieces.splice(i,1); } if(confettiPieces.length>0) requestAnimationFrame(step); else { ctx.clearRect(0,0,confettiCanvas.width,confettiCanvas.height); confettiRunning=false; } } requestAnimationFrame(step); }
+
+// Small heart particles when opening
+function runEffects(){ // hearts floating up
+  const effectCount=8; for(let i=0;i<effectCount;i++){ createHeart(); }
+}
+function createHeart(){ const el=document.createElement('div'); el.className='floating-heart'; el.innerHTML='❤'; document.body.appendChild(el); const startX = envelope.getBoundingClientRect().left + envelope.offsetWidth/2 + rand(-60,60); const startY = envelope.getBoundingClientRect().top + rand(-10,40); el.style.position='fixed'; el.style.left=startX+'px'; el.style.top=startY+'px'; el.style.fontSize=(rand(12,22))+'px'; el.style.opacity='0'; el.style.transition='transform 1400ms cubic-bezier(.2,.9,.25,1),opacity 400ms'; setTimeout(()=>{ el.style.opacity='1'; el.style.transform=`translate3d(${rand(-40,40)}px,${-rand(140,220)}px,0) scale(${rand(0.8,1.2)}) rotate(${rand(-40,40)}deg)`; },20); setTimeout(()=>{ el.style.opacity='0'; },1200); setTimeout(()=>el.remove(),1600); }
+
+// Simple piano-like sounds using WebAudio
+const AudioCtx = window.AudioContext || window.webkitAudioContext;
+let audioCtx = null;
+function ensureAudio(){ if(!audioCtx) audioCtx = new AudioCtx(); }
+function playOpenSound(){ if(soundSelect.value==='none') return; ensureAudio(); // small chord
+  const now=audioCtx.currentTime; const freqs=[440,660]; freqs.forEach((f,i)=>{ const o=audioCtx.createOscillator(); const g=audioCtx.createGain(); o.type='sine'; o.frequency.value=f; g.gain.value=0; o.connect(g); g.connect(audioCtx.destination); o.start(now); g.gain.linearRampToValueAtTime(0.08,now+0.01); g.gain.exponentialRampToValueAtTime(0.001,now+1.2); o.stop(now+1.4); }); }
+function playSendSound(){ if(soundSelect.value==='none') return; ensureAudio(); const now=audioCtx.currentTime; const freqs=[880,660,440]; freqs.forEach((f,i)=>{ const o=audioCtx.createOscillator(); const g=audioCtx.createGain(); o.type='sine'; o.frequency.value=f; g.gain.value=0; o.connect(g); g.connect(audioCtx.destination); o.start(now + i*0.02); g.gain.linearRampToValueAtTime(0.06, now + 0.02 + i*0.02); g.gain.exponentialRampToValueAtTime(0.001, now + 1.0 + i*0.02); o.stop(now + 1.2 + i*0.02); }); }
+
+// Small UX touches
+soundSelect.addEventListener('change', ()=>{ if(soundSelect.value!=='none') { try{ ensureAudio(); }catch(e){ console.warn('audio error',e); } } });
+
+// Dark mode toggle
+darkToggle.addEventListener('change', ()=>{ document.documentElement.classList.toggle('dark', darkToggle.checked); });
+
+// Accessibility: keyboard
+window.addEventListener('keydown', (e)=>{ if(e.key==='Escape') closeEnvelope(); });
+
+// initial tiny animation
+window.addEventListener('load', ()=>{ envelope.animate([{transform:'translateY(10px)'},{transform:'translateY(0)'}],{duration:700,easing:'cubic-bezier(.2,.9,.25,1)'}); });
+
+// small helper floating-heart style injection
+const heartStyle = document.createElement('style'); heartStyle.textContent = `.floating-heart{pointer-events:none;font-size:18px;filter:drop-shadow(0 6px 12px rgba(16,24,40,0.08));transform-origin:center;will-change:transform,opacity}`; document.head.appendChild(heartStyle);
+
+// expose some methods for debugging (optional)
+window._CE = { openEnvelope, closeEnvelope, confettiBurst };
