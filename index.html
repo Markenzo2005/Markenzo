@@ -1,0 +1,79 @@
+<!-- index.html -->
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Cute Envelope — Enhanced</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="wrap">
+    <header class="topbar">
+      <h1>Cute Envelope 💌</h1>
+      <div class="controls-top">
+        <label class="switch"><input type="checkbox" id="darkToggle"><span class="slider"></span></label>
+        <button id="sendBtn" title="Send (fly away)">Send ✈️</button>
+      </div>
+    </header>
+
+    <section class="stage">
+      <canvas id="confetti" aria-hidden="true"></canvas>
+
+      <div class="envelope closed" id="envelope" tabindex="0" role="button" aria-pressed="false" aria-label="Envelope: click to open">
+        <div class="flap" id="flap" aria-hidden="true"></div>
+        <div class="seal" aria-hidden="true"><div class="heart"></div></div>
+        <div class="body"></div>
+
+        <div class="letter" id="letter" aria-hidden="true">
+          <div class="paper">
+            <div class="lines" aria-hidden="true">
+              <div class="line" style="width:85%"></div>
+              <div class="line" style="width:95%"></div>
+              <div class="line" style="width:70%"></div>
+              <div class="line" style="width:80%"></div>
+            </div>
+            <div class="content" id="letterText" aria-live="polite"></div>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <section class="panel">
+      <label for="messageInput">Write your message</label>
+      <textarea id="messageInput" rows="4" placeholder="Type something cute...">Hey you!
+
+HAPPY BIRTHDAY TO MY ONE AND ONLY BEST FRIEND
+"Happy birthday to my amazing friend! May this special day be filled with love, laughter, and all your favorite things." "On your
+birthday, I want to remind you of how much you mean to me. You're an incredible person, and I'm so grateful to have you in my life. "Here's to another year of adventure, growth, and making unforgettable memories together! Happy birthday, my dear friend. "Happy birthday! You're officially older, but don't worry, you're not old. You're just.... seasoned. "It's your birthday, which means it's time to party like you're older than me! Just kidding, you're still young at heart."On your special day, I hope you get to eat all the cake, wear all the party hats, and make all the silly wishes." "As you celebrate another year of life, remember that every day is a new opportunity to chase your dreams and make your mark on the world."Here's to another year of growth, learning, and
+becoming the best version of yourself! Happy
+birthday, and may all your dreams come true." "Your birthday is a reminder that life is
+precious, and every moment is a gift. Make the most of it, and never stop shining your light."Happy birthday! Wishing you a day filled with love, laughter, and all your favorite things." "Here's to another amazing year! Happy birthday, friend."
+"Wishing you a birthday as bright and beautiful as you are!"
+*.
+
+— A friend</textarea>
+
+      <div class="panel-actions">
+        <button id="saveMsg">Save</button>
+        <button id="preview">Preview</button>
+        <button id="resetBtn">Reset</button>
+      </div>
+
+      <div class="sound-toggle">
+        <label>Sound: </label>
+        <select id="soundSelect">
+          <option value="piano">Piano (default)</option>
+          <option value="none">None</option>
+        </select>
+      </div>
+
+    </section>
+
+    <footer class="hint">Tip: Hover the envelope, then click to open. Use <strong>Send</strong> to animate it flying away.</footer>
+  </main>
+
+  <script src="game.js"></script>
+</body>
+</html>
